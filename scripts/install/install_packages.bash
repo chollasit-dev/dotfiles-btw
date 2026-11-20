@@ -130,8 +130,6 @@ install_aur_packages() {
   )
 
   local DEV_NULL=(
-    beekeeper-studio-bin
-    postman-bin
     tmux-plugin-manager
     yaak-bin
   )
