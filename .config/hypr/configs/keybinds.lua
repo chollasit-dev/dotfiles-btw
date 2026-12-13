@@ -17,16 +17,15 @@ local function chord(mods, key)
   return string.gsub(mods, " ", " + ") .. " + " .. key
 end
 
---[[
-Workaround
-]]
+-- ============================================================
+-- WORKAROUND
+-- Remaps to align Linux input with each device keycap labels
+-- ============================================================
 
--- Low-profile keyboard
-
-local dareu_kbd = "dareu-ek868-bt-keyboard"
-local lofree = "lofree-flow84"
-
-local low_profile_kbds = { lofree, dareu_kbd } -- TODO: Check device name again
+-- [[ Low-profile ]]
+local dareu_ek868_kbd = "dareu-ek868-bt-keyboard"
+local lofree_flow84_kbd = "lofree-flow84"
+local low_profile_kbds = { lofree_flow84_kbd, dareu_ek868_kbd }
 
 local remaps = {
   { "XF86MonBrightnessDown", "F1" },
@@ -66,24 +65,26 @@ for _, remap in ipairs(remaps) do
   end
 end
 
--- Devices specific
-
-local dareu_remaps = {
+-- [[ Per devices ]]
+local dareu_ek868_remaps = {
   { "ALT + Escape", { "", "Escape" } },
   { "Escape", { "", "grave" } },
 }
 
-for _, remap in ipairs(dareu_remaps) do
+for _, remap in ipairs(dareu_ek868_remaps) do
   hl.bind(remap[1], hl.dsp.send_shortcut({ mods = remap[2][1], key = remap[2][2] }), {
     device = {
       -- `true` means include binds for devices below, otherwise exclude
       inclusive = true,
-      list = { dareu_kbd },
+      list = { dareu_ek868_kbd },
     },
   })
 end
 
---- Vim-like Keybinds
+-- ============================================================
+-- VIM MOVEMENTS
+-- Vim-style navigation mainly for text editing, and elsewhere if key mappings match
+-- ============================================================
 
 local function map_vim_key(lhs_mod, lhs_key, rhs_mod, rhs_key, opts)
   local mods = lhs_mod == "" and MOD or MOD .. " " .. lhs_mod
@@ -145,90 +146,100 @@ map_vim_key("SHIFT", "X", "", "BackSpace")
 map_vim_key("CTRL", "X", "CTRL", "Delete")
 map_vim_key("", "bracketleft", "", "Escape")
 
-----------------
---- Programs ---
-----------------
+-- ============================================================
+-- PROGRAMS
+-- Actions for CLI, TUI, and GUI apps
+-- ============================================================
 
 hl.bind(MOD .. " + Q", hl.dsp.exec_cmd(terminal))
-hl.bind(MOD .. " + T", hl.dsp.exec_cmd(terminal .. " -T '󰂯 Bluetui' zsh -c bluetui"))
-hl.bind(MOD .. " + SHIFT + T", hl.dsp.exec_cmd(terminal .. " -T '󰤥  Network Manager TUI' zsh -c nmtui"))
-hl.bind(MOD .. " + V", hl.dsp.exec_cmd(terminal .. " --class=clipse -T '󰅇  Clipse' zsh -c clipse"))
+hl.bind(MOD .. " + T", hl.dsp.exec_cmd(terminal .. " -T '󰂯 Bluetui' zsh -fc bluetui"))
+hl.bind(MOD .. " + SHIFT + T", hl.dsp.exec_cmd(terminal .. " -T '󰤥  Network Manager TUI' zsh -fc nmtui"))
+hl.bind(MOD .. " + V", hl.dsp.exec_cmd(terminal .. " --class=clipse -T '󰅇  Clipse' zsh -fc clipse"))
 hl.bind(MOD .. " + R", hl.dsp.exec_cmd(launcher))
 hl.bind(MOD .. " + period", hl.dsp.exec_cmd("bemoji -t"))
+hl.bind(MOD .. " + slash", hl.dsp.exec_cmd(noti_center .. " -t -sw"))
 hl.bind(MOD .. " + I", hl.dsp.exec_cmd("hyprpicker -a"))
+
+-- TODO: Add descriptions
 hl.bind(MOD .. " + Print", hl.dsp.exec_cmd('~/.config/hypr/scripts/basic_screenshot.bash "fullscreen"'))
 hl.bind(MOD .. " + SHIFT + Print", hl.dsp.exec_cmd('~/.config/hypr/scripts/basic_screenshot.bash "selection"'))
 hl.bind(MOD .. " + ALT + Print", hl.dsp.exec_cmd('~/.config/hypr/scripts/basic_screenshot.bash "annotation"'))
 hl.bind(MOD .. " + CTRL + Print", hl.dsp.exec_cmd('~/.config/hypr/scripts/wf_recorder.bash "fullscreen"'))
 hl.bind(MOD .. " + CTRL + SHIFT + Print", hl.dsp.exec_cmd('~/.config/hypr/scripts/wf_recorder.bash "selection"'))
 
---[[
-Windows manager
---]]
+-- ============================================================
+-- WINDOWS
+-- Actions for Hyprland windows
+-- ============================================================
 
--- Focus
+hl.bind(MOD .. " + C", hl.dsp.window.close())
+hl.bind(MOD .. " + SHIFT + F", hl.dsp.window.float())
+hl.bind(MOD .. " + SHIFT + Space", hl.dsp.window.center())
+
 hl.bind(MOD .. " + SHIFT + H", hl.dsp.focus({ direction = "left" }))
 hl.bind(MOD .. " + SHIFT + L", hl.dsp.focus({ direction = "right" }))
 hl.bind(MOD .. " + SHIFT + K", hl.dsp.focus({ direction = "up" }))
 hl.bind(MOD .. " + SHIFT + J", hl.dsp.focus({ direction = "down" }))
-hl.bind(MOD .. " + TAB", function()
-  local window = hl.get_active_window()
-  if not window then
-    return
-  end
-  hl.dsp.window.cycle_next({
-    floating = not window.floating,
-    tiled = window.floating,
-  })
-end)
+hl.bind(MOD .. " + TAB", hl.dsp.window.cycle_next({}))
 
--- Resize
 hl.bind(MOD .. " + minus", hl.dsp.window.resize({ x = 0, y = -30, relative = true }), { repeating = true })
 hl.bind(MOD .. " + SHIFT + equal", hl.dsp.window.resize({ x = 0, y = 30, relative = true }), { repeating = true })
 hl.bind(MOD .. " + SHIFT + comma", hl.dsp.window.resize({ x = -30, y = 0, relative = true }), { repeating = true })
 hl.bind(MOD .. " + SHIFT + period", hl.dsp.window.resize({ x = 30, y = 0, relative = true }), { repeating = true })
+
 hl.bind(MOD .. " + F", hl.dsp.window.fullscreen())
 
--- Layout
 hl.bind(MOD .. " + backslash", function()
   local layout = hl.get_config("general.layout")
   hl.config({ general = { layout = layout == "dwindle" and "master" or "dwindle" } })
 end)
 
--- Zoom
+-- ============================================================
+-- WORKSPACES
+-- Actions for Hyprland workspaces
+-- ============================================================
+
+hl.bind(MOD .. " + Space", hl.dsp.cursor.move_to_corner({ corner = 1 })) -- Bottom right
+
+for i = 1, 9 do
+  hl.bind(MOD .. " + " .. i, hl.dsp.focus({ workspace = i }))
+  hl.bind(MOD .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
+end
+
+local specials = {
+  { "A", "terminal" },
+  { "D", "discord" },
+  { "G", "game" },
+  { "S", "scratchpad" },
+  { "Y", "brave" },
+}
+
+for _, special in ipairs(specials) do
+  hl.bind(MOD .. " + " .. special[1], hl.dsp.workspace.toggle_special(special[2]))
+  hl.bind(MOD .. " + SHIFT + " .. special[1], hl.dsp.window.move({ workspace = "special:" .. special[2] }))
+end
+
+-- ============================================================
+-- MONITOR
+-- Actions for multiple monitors and lid switch (laptop)
+-- ============================================================
+
 hl.bind(MOD .. " + mouse_up", function()
   hl.config({ cursor = { zoom_factor = hl.get_config("cursor.zoom_factor") * 1.3 } })
-end)
+end, { repeating = true })
 hl.bind(MOD .. " + mouse_down", function()
-  hl.config({ cursor = { zoom_factor = math.max(hl.get_config("cursor.zoom_factor") * 0.7, 1) } })
+  hl.config({ cursor = { zoom_factor = math.max(hl.get_config("cursor.zoom_factor") * 0.7, 1) }, { repeating = true } })
 end)
 hl.bind(MOD .. " + CTRL + 0", function()
   hl.config({ cursor = { zoom_factor = 1 } })
 end)
 
---[[ Workspaces ]]
-
--- Action
-hl.bind(MOD .. " + C", hl.dsp.window.close())
-hl.bind(MOD .. " + SHIFT + F", hl.dsp.window.float())
-hl.bind(MOD .. " + slash", hl.dsp.exec_cmd(noti_center .. " -t -sw"))
-hl.bind(MOD .. " + Space", hl.dsp.cursor.move_to_corner({ corner = 1 })) -- Bottom right
-hl.bind(MOD .. " + SHIFT + Space", hl.dsp.window.center())
-
-for i = 1, 9 do
-  hl.bind(MOD .. " + " .. i, function()
-    hl.dispatch(hl.dsp.focus({ workspace = i }))
-  end)
-  hl.bind(MOD .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
-end
-
----------------
---- Monitor ---
----------------
-
-hl.bind(MOD .. " + SHIFT + TAB", hl.dsp.focus({ monitor = "+1" }))
-hl.bind(MOD .. " + CTRL + TAB", hl.dsp.window.move({ monitor = "+1" }))
-hl.bind(MOD .. " + CTRL + SHIFT + TAB", hl.dsp.window.move({ monitor = "-1" }))
+hl.bind(MOD .. " + O", hl.dsp.submap("monitor"))
+hl.define_submap("monitor", function()
+  hl.bind("TAB", hl.dsp.focus({ monitor = "+1" }))
+  hl.bind("SHIFT + TAB", hl.dsp.window.move({ monitor = "+1" }))
+  hl.bind("CTRL + bracketleft", hl.dsp.submap("reset"))
+end)
 
 -- NOTE: Direct DPMS dispatches may cause glitches; delay them with a timer
 hl.bind("switch:on:[lid switch]", function()
@@ -244,13 +255,14 @@ hl.bind("switch:off:[lid switch]", function()
   end, { timeout = 1000, type = "oneshot" })
 end, { locked = true })
 
-------------------
---- Multimedia ---
-------------------
+-- ============================================================
+-- MULTIMEDIA
+-- brightness, volume, and media playback
+-- ============================================================
 
 hl.bind(
   MOD .. " + XF86AudioRaiseVolume",
-  hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 1%+"),
+  hl.dsp.exec_cmd("wpctl set-volume --limit 1 @DEFAULT_AUDIO_SINK@ 1%+"),
   { locked = true, repeating = true }
 )
 hl.bind(
@@ -270,31 +282,11 @@ hl.bind(
 )
 
 hl.bind(MOD .. " + XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
-hl.bind(MOD .. " + Insert", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true })
+hl.bind(
+  MOD .. " + SHIFT + XF86AudioMute",
+  hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
+  { locked = true }
+)
 hl.bind(MOD .. " + XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind(MOD .. " + XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind(MOD .. " + XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
-
--------------------------
---- Special workspace ---
--------------------------
-
-local specials = {
-  { "A", "terminal" },
-  { "Y", "brave" },
-  { "D", "discord" },
-  { "S", "scratchpad" },
-  { "G", "game" },
-}
-
-for _, special in ipairs(specials) do
-  hl.bind(MOD .. " + " .. special[1], hl.dsp.workspace.toggle_special(special[2]))
-  hl.bind(MOD .. " + SHIFT + " .. special[1], hl.dsp.window.move({ workspace = "special:" .. special[2] }))
-end
-
--------------
---- Debug ---
--------------
-
--- hl.bind(MOD .. " + W", hl.dsp.exec_cmd("pkill waybar; waybar"))
--- hl.bind(MOD .. " + SHIFT + W", hl.dsp.exec_cmd(notiCenter .. " -R && " .. notiCenter .. " -rs && notify-send 'Swaync' 'Configuration and style reloaded'"))
