@@ -24,7 +24,7 @@ end
 
 -- [[ Low-profile ]]
 local dareu_ek868_kbd = "dareu-ek868-bt-keyboard"
-local lofree_flow84_kbd = "lofree-flow84"
+local lofree_flow84_kbd = "compx-flow84@lofree"
 local low_profile_kbds = { lofree_flow84_kbd, dareu_ek868_kbd }
 
 local remaps = {
